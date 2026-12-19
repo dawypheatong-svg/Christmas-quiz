@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Christmas Quiz Challenge</title>
+<meta name="theme-color" content="#0b2a4a">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@500;700;800&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d62839;--green:#1f8a4c;--gold:#ffc83d;--ice:#8fd3ff;--navy:#0b2a4a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Sarabun,sans-serif;color:#fff;background:var(--navy)}
+body{background:linear-gradient(#07203d,#14507f 55%,#a9dcff)}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overflow:auto;z-index:2}
+.scr.on{display:flex}
+.hills{position:fixed;left:-10%;right:-10%;bottom:-8vh;height:30vh;background:radial-gradient(ellipse at 30% 0,#fff 0 55%,transparent 56%),radial-gradient(ellipse at 75% 10%,#e6f4ff 0 50%,transparent 51%);z-index:1;filter:drop-shadow(0 -6px 12px rgba(143,211,255,.5))}
+.logo{font-family:'Mountains of Christmas',cursive;font-size:clamp(34px,8vw,76px);line-height:1;text-align:center;margin:0;color:#fff;text-shadow:0 3px 0 var(--red),0 6px 0 #8a1020,0 10px 18px rgba(0,0,0,.45)}
+.logo small{display:block;font-size:.42em;color:var(--gold);text-shadow:0 2px 0 #9a6a00,0 4px 8px rgba(0,0,0,.4)}
+.btn{font:800 clamp(17px,3.6vw,24px) Sarabun;color:#fff;border:0;border-radius:20px;padding:14px 28px;min-width:min(280px,80vw);margin:7px;cursor:pointer;background:linear-gradient(#ff6b6b,var(--red));box-shadow:0 7px 0 #8a1020,0 12px 18px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.4);transition:.08s;text-shadow:0 2px 2px rgba(0,0,0,.3)}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 #8a1020,inset 0 3px 0 rgba(255,255,255,.4)}
+.btn.g{background:linear-gradient(#4cd37f,var(--green));box-shadow:0 7px 0 #0e5a2e,0 12px 18px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.4)}
+.btn.y{background:linear-gradient(#ffe083,#f0a800);color:#5b3b00;text-shadow:none;box-shadow:0 7px 0 #a36d00,0 12px 18px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.6)}
+.btn.b{background:linear-gradient(#7cc8ff,#2a7fd1);box-shadow:0 7px 0 #164c86,0 12px 18px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.4)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+/* Santa */
+.santa{--s:clamp(9px,2.2vw,16px);font-size:var(--s);width:12em;height:16em;position:relative;filter:drop-shadow(0 1.2em .8em rgba(0,0,0,.35));transform-origin:50% 100%;animation:idle 3s ease-in-out infinite}
+.santa>*{position:absolute}.santa i,.santa b,.santa s{position:absolute;display:block}
+.santa .body{left:1em;bottom:0;width:10em;height:8em;border-radius:5em 5em 1.5em 1.5em;background:radial-gradient(circle at 35% 25%,#ff7a7a,#d62839 55%,#8a1020)}
+.santa .belt{left:0;right:0;top:4.2em;height:1.4em;background:#222}
+.santa .belt:after{content:"";position:absolute;left:50%;top:-.2em;width:1.8em;height:1.8em;margin-left:-.9em;background:radial-gradient(circle at 30% 30%,#fff3a0,#e0a800);border-radius:.3em}
+.santa .arm{bottom:3.2em;width:2.6em;height:5em;border-radius:1.4em;background:radial-gradient(circle at 35% 25%,#ff7a7a,#c3202f);box-shadow:inset -.4em -.4em .6em rgba(0,0,0,.25)}
+.santa .arm.l{left:-.4em;transform:rotate(18deg);transform-origin:50% 0}.santa .arm.r{right:-.4em;transform:rotate(-18deg);transform-origin:50% 0}
+.santa .arm:after{content:"";position:absolute;bottom:-.6em;left:.2em;width:2.2em;height:2.2em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d8e6f3)}
+.santa .head{left:2.3em;top:3.6em;width:7.4em;height:7.4em;border-radius:50%;background:radial-gradient(circle at 38% 30%,#ffe2c9,#f5b894 70%,#d58f6b);box-shadow:inset -.5em -.6em .8em rgba(150,70,30,.3)}
+.santa .beard{left:1.6em;top:7.2em;width:8.8em;height:7.2em;border-radius:3em 3em 4.6em 4.6em;background:radial-gradient(circle at 40% 25%,#fff,#e4eefa 70%,#bcd0e6);box-shadow:inset -.4em -.5em .8em rgba(0,0,0,.12)}
+.santa .hat{left:1.6em;top:.8em;width:8.8em;height:5.4em;border-radius:4.4em 4.4em .6em .6em;background:radial-gradient(circle at 35% 25%,#ff7a7a,#d62839 55%,#8a1020);z-index:2}
+.santa .trim{left:1.2em;top:4.8em;width:9.6em;height:2em;border-radius:1em;background:radial-gradient(circle at 35% 25%,#fff,#d6e4f2);z-index:3}
+.santa .pom{left:7.8em;top:-.4em;width:2.6em;height:2.6em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfdff0);z-index:3;animation:pom 1.6s ease-in-out infinite}
+.santa .eye{top:7.3em;width:.9em;height:1.1em;border-radius:50%;background:#1b1b1b;z-index:4;animation:blink 4s infinite}
+.santa .eye.a{left:4.3em}.santa .eye.b{left:6.8em}
+.santa .nose{left:5.1em;top:8.3em;width:1.8em;height:1.5em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc0b0,#e7806c);z-index:4}
+.santa .mouth{left:5.3em;top:10.3em;width:1.4em;height:.7em;border-radius:0 0 1.4em 1.4em;background:#8a1020;z-index:4;transition:.2s}
+.santa.happy{animation:jump .5s ease-in-out 3}.santa.happy .mouth{width:2.4em;height:1.5em;left:4.8em;top:10em}.santa.happy .arm.l{animation:waveL .3s 6 alternate}.santa.happy .arm.r{animation:waveR .3s 6 alternate}
+.santa.sad{animation:shake .4s 3}.santa.sad .mouth{border-radius:1.4em 1.4em 0 0;height:.7em;top:10.6em}
+@keyframes idle{50%{transform:translateY(-.6em) rotate(1deg)}}@keyframes jump{50%{transform:translateY(-3em) scale(1.05)}}
+@keyframes shake{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes pom{50%{transform:translateY(.5em)}}@keyframes waveL{to{transform:rotate(130deg)}}@keyframes waveR{to{transform:rotate(-130deg)}}
+.deco{font-size:clamp(40px,10vw,100px);filter:drop-shadow(0 .15em .12em rgba(0,0,0,.4));animation:idle 3.5s ease-in-out infinite}
+.tree{font-size:clamp(70px,17vw,170px);filter:drop-shadow(0 0 18px rgba(255,200,61,.7)) drop-shadow(0 .1em .1em rgba(0,0,0,.4))}
+.lights{font-size:clamp(16px,3vw,26px);letter-spacing:.3em;animation:twinkle 1s infinite alternate}
+@keyframes twinkle{to{opacity:.45;filter:hue-rotate(90deg)}}
+/* level */
+.lvl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.card{width:min(240px,86vw);padding:16px;border-radius:24px;text-align:center;cursor:pointer;font-weight:700;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.08));border:3px solid rgba(255,255,255,.6);box-shadow:0 10px 0 rgba(0,0,0,.28),0 16px 26px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.7);backdrop-filter:blur(4px);transition:.12s}
+.card:hover{transform:translateY(-5px) rotate(-1deg)}.card:active{transform:translateY(4px)}
+.card h3{margin:2px 0;font-family:'Mountains of Christmas';font-size:34px}.card p{margin:2px;font-size:16px}.card .em{font-size:48px}
+.card.e{background-color:rgba(76,211,127,.45)}.card.n{background-color:rgba(255,200,61,.45)}.card.h{background-color:rgba(255,80,90,.45)}
+/* game */
+#game{justify-content:flex-start;gap:8px}
+.hud{width:min(900px,100%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pill{background:rgba(5,25,50,.7);border:2px solid var(--gold);border-radius:999px;padding:4px 14px;font-weight:800;font-size:clamp(14px,3vw,19px);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.bar{width:min(900px,100%);height:18px;border-radius:99px;background:rgba(0,0,0,.45);border:2px solid #fff;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(#7dff9f,#1fb34f);transition:width .1s linear}
+.bar.low i{background:linear-gradient(#ff9a9a,#e01e37)}
+.stage{width:min(900px,100%);display:flex;align-items:center;gap:10px;flex:1;min-height:0;justify-content:center}
+.stage .santa{--s:clamp(5px,1.2vw,10px);flex:none}
+.qbox{flex:1;text-align:center;min-width:0}
+.cat{display:inline-block;background:var(--green);border-radius:99px;padding:2px 14px;font-weight:800;font-size:14px;box-shadow:0 3px 0 #0e5a2e}
+.qimg{font-size:clamp(54px,14vh,120px);line-height:1.1;filter:drop-shadow(0 .1em .1em rgba(0,0,0,.4));animation:idle 3s infinite}
+.q{margin:6px 0;font-size:clamp(20px,4.2vw,36px);font-weight:800;text-shadow:0 3px 6px rgba(0,0,0,.5);line-height:1.25}
+.opts{width:min(900px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:800 clamp(16px,3.4vw,26px) Sarabun;color:#fff;border:0;border-radius:18px;padding:clamp(12px,2.4vh,22px) 10px;cursor:pointer;min-height:58px;box-shadow:0 7px 0 rgba(0,0,0,.35),0 12px 16px rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.45);text-shadow:0 2px 2px rgba(0,0,0,.35);transition:.08s}
+.opt:nth-child(1){background:linear-gradient(#ff7a7a,#d62839)}.opt:nth-child(2){background:linear-gradient(#5ee08c,#1f8a4c)}.opt:nth-child(3){background:linear-gradient(#7cc8ff,#2a7fd1)}.opt:nth-child(4){background:linear-gradient(#ffd666,#e09a00)}
+.opt:active:not(:disabled){transform:translateY(5px)}
+.opt.ok{background:linear-gradient(#7dff9f,#12a443)!important;outline:5px solid #fff;animation:pop .4s}.opt.no{background:linear-gradient(#777,#444)!important;opacity:.7}.opt.bad{outline:5px solid #ff4b5c}
+@keyframes pop{50%{transform:scale(1.07)}}
+.fb{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:20;pointer-events:none;text-align:center;padding:20px}
+.fb.on{display:flex}
+.fb h2{font-family:'Mountains of Christmas';font-size:clamp(44px,12vw,110px);margin:0;animation:pop .5s;text-shadow:0 5px 0 rgba(0,0,0,.4),0 10px 20px rgba(0,0,0,.5)}
+.fb .ex{background:rgba(5,25,50,.88);border:3px solid var(--gold);border-radius:18px;padding:10px 16px;max-width:min(640px,92vw);font-size:clamp(15px,3vw,20px);font-weight:700;margin-top:8px}
+.fb.ok h2{color:#7dff9f}.fb.no h2{color:#ffb3b3}.fb.to h2{color:var(--gold)}
+.sp{position:fixed;z-index:30;pointer-events:none;font-size:26px;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(360deg) scale(.3);opacity:0}}
+/* result */
+.big{font-family:'Mountains of Christmas';font-size:clamp(50px,12vw,100px);color:var(--gold);text-shadow:0 4px 0 #9a6a00,0 8px 14px rgba(0,0,0,.4);line-height:1}
+.stars{font-size:clamp(40px,10vw,70px);letter-spacing:.1em;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.stats{display:grid;grid-template-columns:repeat(2,auto);gap:4px 22px;font-weight:800;font-size:clamp(16px,3.4vw,22px);background:rgba(5,25,50,.65);border:3px solid var(--gold);border-radius:20px;padding:12px 22px;margin:8px}
+.gift{font-size:clamp(50px,12vw,90px);cursor:pointer;animation:idle 1s infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.trophy{font-size:clamp(70px,16vw,130px);animation:jump .8s 2;filter:drop-shadow(0 0 20px gold)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,10,25,.75);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.mb{background:linear-gradient(#17497a,#0d2f55);border:4px solid var(--gold);border-radius:26px;padding:20px 24px;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 14px 0 rgba(0,0,0,.3)}
+.mb h2{font-family:'Mountains of Christmas';font-size:38px;margin:0 0 8px;color:var(--gold)}.mb li{margin:6px 0;font-size:18px;font-weight:500}.mb .btn{display:block;margin:12px auto 4px}
+.snd{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:45;width:54px;height:54px;border-radius:50%;border:3px solid #fff;font-size:26px;cursor:pointer;background:linear-gradient(#7cc8ff,#2a7fd1);box-shadow:0 5px 0 #164c86;color:#fff}
+@media(max-width:640px){.stage .santa{display:none}.opts{gap:8px}}
+@media(max-height:520px){.stage .santa{display:none}.qimg{font-size:44px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas><div class="hills"></div>
+<button class="snd" id="sndBtn" aria-label="Sound">🔊</button>
+
+<section class="scr on" id="home">
+ <div class="lights">🔴🟡🟢🔵🔴🟡🟢🔵🔴🟡🟢🔵</div>
+ <h1 class="logo">Christmas<br>Quiz Challenge<small>ภารกิจพิชิตคำถามวันคริสต์มาส</small></h1>
+ <div class="row" style="margin:6px 0">
+  <span class="deco">🏠</span><span class="deco" style="animation-delay:.5s">🦌</span>
+  <div class="santa" id="santaHome"><i class="body"><i class="belt"></i></i><i class="arm l"></i><i class="arm r"></i><i class="beard"></i><i class="head"></i><i class="eye a"></i><i class="eye b"></i><i class="nose"></i><i class="mouth"></i><i class="hat"></i><i class="trim"></i><i class="pom"></i></div>
+  <span class="tree">🎄</span><span class="deco" style="animation-delay:1s">⛄</span><span class="deco" style="animation-delay:.3s">🏡</span>
+ </div>
+ <button class="btn g" id="bStart">▶ START GAME</button>
+ <div class="row"><button class="btn b" id="bHow">HOW TO PLAY</button><button class="btn y" id="bSet">SETTINGS</button></div>
+</section>
+
+<section class="scr" id="level">
+ <h1 class="logo" style="font-size:clamp(30px,6vw,56px)">เลือกระดับความยาก</h1>
+ <div class="lvl">
+  <div class="card e" data-l="easy"><div class="em">🌟</div><h3>EASY</h3><p>ป.1–ป.2 · มีภาพช่วยตอบ</p><p>⏱ 30 วินาที</p><p id="hs-easy"></p></div>
+  <div class="card n" data-l="normal"><div class="em">🎁</div><h3>NORMAL</h3><p>ป.3–ป.4</p><p>⏱ 20 วินาที</p><p id="hs-normal"></p></div>
+  <div class="card h" data-l="hard"><div class="em">🔥</div><h3>HARD</h3><p>ป.5–ป.6 · คิดวิเคราะห์</p><p>⏱ 15 วินาที</p><p id="hs-hard"></p></div>
+ </div>
+ <button class="btn" data-go="home">⬅ BACK TO HOME</button>
+</section>
+
+<section class="scr" id="game">
+ <div class="hud"><span class="pill" id="hQ">ข้อ 1/10</span><span class="pill" id="hS">🏆 0</span><span class="pill" id="hSt">⭐ 0</span><span class="pill" id="hG">🎁 0</span><span class="pill" id="hC" style="visibility:hidden">🔥 COMBO</span></div>
+ <div class="bar" id="bar"><i></i></div>
+ <div class="stage">
+  <div class="santa" id="santaG"><i class="body"><i class="belt"></i></i><i class="arm l"></i><i class="arm r"></i><i class="beard"></i><i class="head"></i><i class="eye a"></i><i class="eye b"></i><i class="nose"></i><i class="mouth"></i><i class="hat"></i><i class="trim"></i><i class="pom"></i></div>
+  <div class="qbox"><span class="cat" id="cat"></span><div class="qimg" id="qimg"></div><div class="q" id="qt"></div></div>
+ </div>
+ <div class="opts" id="opts"></div>
+</section>
+
+<section class="scr" id="result">
+ <div class="big">ผลการแข่งขัน</div>
+ <div class="stars" id="rStars"></div>
+ <div class="row"><div class="gift" id="gift">🎁</div><div class="trophy" id="trophy" style="display:none">🏆</div></div>
+ <div id="rMsg" style="font-weight:800;font-size:20px;text-align:center;min-height:28px"></div>
+ <div class="stats" id="rStats"></div>
+ <div class="row"><button class="btn g" id="bAgain">PLAY AGAIN</button><button class="btn y" id="bSel">SELECT LEVEL</button><button class="btn b" id="bHome">BACK TO HOME</button></div>
+</section>
+
+<div class="fb" id="fb"><h2 id="fbT"></h2><div class="ex" id="fbE"></div></div>
+
+<div class="modal" id="mHow"><div class="mb"><h2>HOW TO PLAY</h2><ul>
+<li>เลือกระดับ แล้วตอบคำถาม 10 ข้อ ข้อละ 4 ตัวเลือก</li><li>ตอบถูก +10 คะแนน ตอบเร็วภายใน 5 วินาที โบนัส +5</li><li>ตอบถูกติดกัน 3 ข้อ ได้ COMBO +10 และกล่องของขวัญ 🎁</li><li>ตอบถูกได้ดาว ⭐ ข้อละ 1 ดวง</li><li>เลือกแล้วเปลี่ยนคำตอบไม่ได้ และเวลาหมดจะข้ามข้อทันที</li><li>จบเกมรับถ้วยรางวัล 1–3 ดาวตามความถูกต้อง</li></ul><button class="btn g" data-close>เข้าใจแล้ว!</button></div></div>
+
+<div class="modal" id="mSet"><div class="mb"><h2>SETTINGS</h2>
+<button class="btn b" id="tMus">🎵 เพลง: เปิด</button><button class="btn b" id="tSfx">🔔 เสียงเอฟเฟกต์: เปิด</button><button class="btn" id="tReset">ล้างคะแนนสูงสุด</button><button class="btn g" data-close>ปิด</button></div></div>
+
+<script>
+"use strict";
+/* ---------- Question bank: [level,cat,img,question,correct,w1,w2,w3,explain] ---------- */
+const C={V:"Christmas Vocabulary",K:"Christmas Knowledge",S:"Christmas Symbols",E:"English Challenge",R:"Christmas Riddles"};
+const WQ="รูปนี้คือคำว่าอะไร?",SQ="สัญลักษณ์นี้คืออะไร?";
+const Q=[
+/* EASY */
+["e","V","🎅",WQ,"Santa Claus","Reindeer","Snowman","Gift","Santa Claus คือคุณลุงใจดีที่แจกของขวัญวันคริสต์มาส"],
+["e","V","🎄",WQ,"Christmas Tree","Bell","Star","Gift","Christmas Tree คือต้นคริสต์มาส"],
+["e","V","⛄",WQ,"Snowman","Santa Claus","Reindeer","Bell","Snowman คือตุ๊กตาหิมะ"],
+["e","V","🎁",WQ,"Gift","Star","Bell","Stocking","Gift แปลว่า ของขวัญ"],
+["e","K","","วันคริสต์มาสตรงกับวันที่เท่าไร?","25 ธันวาคม","1 มกราคม","14 กุมภาพันธ์","31 ตุลาคม","วันคริสต์มาสคือวันที่ 25 ธันวาคมของทุกปี"],
+["e","K","🎅","ใครเป็นคนแจกของขวัญในวันคริสต์มาส?","ซานต้าคลอส","คุณครู","หมอ","ตำรวจ","ซานต้าคลอสนำของขวัญมาแจกเด็ก ๆ"],
+["e","K","❄️","หิมะมีสีอะไร?","สีขาว","สีเขียว","สีดำ","สีม่วง","หิมะมีสีขาว"],
+["e","K","🎅","ซานต้าคลอสใส่ชุดสีอะไร?","สีแดง","สีฟ้า","สีเขียว","สีชมพู","ซานต้าใส่ชุดสีแดงและหมวกสีแดง"],
+["e","S","🔔",SQ,"ระฆัง","ดาว","ของขวัญ","หิมะ","ระฆัง (Bell) มีเสียงกริ๊งกริ๊งในวันคริสต์มาส"],
+["e","S","⭐",SQ,"ดาว","ระฆัง","ถุงเท้า","เทียน","ดาว (Star) อยู่บนยอดต้นคริสต์มาส"],
+["e","S","🧦",SQ,"ถุงเท้า","หมวก","ถุงมือ","รองเท้า","ถุงเท้าคริสต์มาส (Stocking) ใช้ใส่ของขวัญ"],
+["e","S","🍬",SQ,"ลูกกวาด","ผลไม้","ขนมปัง","ไอศกรีม","ลูกกวาด (Candy) เป็นของหวานในวันคริสต์มาส"],
+["e","E","🎁","Gift แปลว่าอะไร?","ของขวัญ","ดาว","ระฆัง","หิมะ","Gift แปลว่า ของขวัญ"],
+["e","E","⭐","Star แปลว่าอะไร?","ดาว","ระฆัง","ต้นไม้","เทียน","Star แปลว่า ดาว"],
+["e","E","🔔","Bell แปลว่าอะไร?","ระฆัง","ดาว","รองเท้า","ตุ๊กตา","Bell แปลว่า ระฆัง"],
+["e","E","❄️","Snow แปลว่าอะไร?","หิมะ","ฝน","ลม","แดด","Snow แปลว่า หิมะ"],
+["e","R","","ฉันตัวขาว ทำจากหิมะ มีจมูกเป็นแครอท ฉันคือใคร?","ตุ๊กตาหิมะ","ซานต้า","กระต่าย","ต้นไม้","ตุ๊กตาหิมะ (Snowman) มีจมูกเป็นแครอท"],
+["e","R","","ฉันมีเขา และลากรถเลื่อนให้ซานต้า ฉันคือใคร?","กวางเรนเดียร์","ม้า","วัว","แมว","กวางเรนเดียร์ (Reindeer) ลากรถเลื่อนของซานต้า"],
+["e","R","","ฉันอยู่บนยอดต้นคริสต์มาส ส่องแสงวิบวับ ฉันคือใคร?","ดาว","ลูกบอล","ผีเสื้อ","นก","ดาวประดับบนยอดต้นคริสต์มาส"],
+["e","R","","ฉันห่อด้วยกระดาษสวย ๆ วางไว้ใต้ต้นคริสต์มาส ฉันคือใคร?","ของขวัญ","หนังสือพิมพ์","ถุงขยะ","กระเป๋า","ของขวัญมักวางไว้ใต้ต้นคริสต์มาส"],
+/* NORMAL */
+["n","V","🧦",WQ,"Stocking","Candy Cane","Snowflake","Reindeer","Stocking คือถุงเท้าคริสต์มาส"],
+["n","V","🍭",WQ,"Candy Cane","Stocking","Bell","Star","Candy Cane คือลูกกวาดไม้เท้าลายขาวแดง"],
+["n","V","❄️",WQ,"Snowflake","Snowman","Stocking","Gift","Snowflake คือเกล็ดหิมะ"],
+["n","V","🦌",WQ,"Reindeer","Bell","Snowman","Star","Reindeer คือกวางเรนเดียร์"],
+["n","K","","ตามความเชื่อ ซานต้าคลอสอาศัยอยู่ที่ไหน?","ขั้วโลกเหนือ","ทะเลทราย","ป่าฝน","ภูเขาไฟ","เรื่องเล่าบอกว่าซานต้าอยู่ที่ขั้วโลกเหนือ"],
+["n","K","🎄","ต้นคริสต์มาสนิยมประดับด้วยอะไร?","ลูกบอลและไฟ","ใบบัว","ปลาทอง","ร่ม","เรามักประดับด้วยลูกบอล ไฟ และดาว"],
+["n","K","🛷","รถเลื่อนของซานต้าลากด้วยอะไร?","กวางเรนเดียร์","ม้าลาย","หมี","สุนัข","กวางเรนเดียร์ลากรถเลื่อนของซานต้า"],
+["n","K","⛪","วันคริสต์มาสเป็นวันสำคัญของศาสนาใด?","ศาสนาคริสต์","ศาสนาพุทธ","ศาสนาอิสลาม","ศาสนาฮินดู","คริสต์มาสเป็นวันระลึกถึงการประสูติของพระเยซู"],
+["n","S","🔔","ระฆังในวันคริสต์มาสมักใช้ทำอะไร?","บอกข่าวดีและเรียกคนมาร่วมงาน","บอกว่าฝนตก","เตือนให้นอน","ไล่นก","เสียงระฆังเป็นสัญลักษณ์ของความสุขและข่าวดี"],
+["n","S","⭐","ดาวบนยอดต้นคริสต์มาสหมายถึงอะไร?","ดาวนำทาง","ดาวตก","ดวงอาทิตย์","ดวงจันทร์","เป็นดาวที่นำทางไปหาพระเยซู"],
+["n","S","🧦","ถุงเท้าคริสต์มาสมักแขวนไว้เพื่ออะไร?","ใส่ของขวัญ","ตากแห้ง","ใส่น้ำ","ใส่ปลา","เด็ก ๆ แขวนไว้รอรับของขวัญจากซานต้า"],
+["n","S","🍭","ลูกกวาดไม้เท้า (Candy Cane) มีรูปร่างคล้ายตัวอะไร?","ตัว J","ตัว O","ตัว Z","ตัว X","ลูกกวาดไม้เท้าโค้งคล้ายตัว J"],
+["n","E","⛄","เติมตัวอักษร: Sn_wman","o","a","u","i","Snowman = Snow + man"],
+["n","E","🦌","เติมตัวอักษร: Re_ndeer","i","a","o","u","สะกดว่า Reindeer"],
+["n","E","🎅","เลือกประโยคที่ถูกต้อง","Santa has a red hat.","Santa have a red hat.","Santa are a red hat.","Santa am a red hat.","Santa เป็นเอกพจน์ ใช้ has"],
+["n","E","🍬","Candy แปลว่าอะไร?","ลูกอม","ขนมปัง","ข้าว","นม","Candy แปลว่า ลูกอม"],
+["n","R","","ฉันเป็นไม้เท้าลายขาวแดง รสหวาน ฉันคือใคร?","Candy Cane","Star","Bell","Gift","Candy Cane คือลูกกวาดไม้เท้า"],
+["n","R","","ฉันแขวนที่ปล่องไฟ รอใส่ของขวัญ ฉันคือใคร?","ถุงเท้า","หมวก","กระเป๋า","ร่ม","ถุงเท้าคริสต์มาสแขวนไว้รับของขวัญ"],
+["n","R","","ฉันส่งเสียงกริ๊งกริ๊งเวลาซานต้ามา ฉันคือใคร?","ระฆัง","กลอง","ไวโอลิน","นกหวีด","ระฆังเล็ก ๆ ติดรถเลื่อนของซานต้า"],
+["n","R","","ฉันเป็นวงกลมสีเขียว มีโบแดง แขวนไว้ที่ประตู ฉันคือใคร?","พวงหรีด","ยางรถ","จาน","นาฬิกา","พวงหรีด (Wreath) ใช้ตกแต่งประตู"],
+/* HARD */
+["h","V","","Wreath แปลว่าอะไร?","พวงหรีด","ปล่องไฟ","รถเลื่อน","ถุงเท้า","Wreath คือพวงหรีดตกแต่งประตู"],
+["h","V","","Chimney แปลว่าอะไร?","ปล่องไฟ","หน้าต่าง","ประตู","หลังคา","Chimney คือปล่องไฟที่ซานต้าลงมา"],
+["h","V","🛷","Sleigh แปลว่าอะไร?","รถเลื่อน","เรือ","จักรยาน","รถไฟ","Sleigh คือรถเลื่อนหิมะ"],
+["h","V","","Ornament แปลว่าอะไร?","ของประดับ","ของกิน","ของเล่น","ของใช้","Ornament คือของประดับต้นคริสต์มาส"],
+["h","K","","ซานต้าคลอสมีต้นแบบมาจากใคร?","นักบุญนิโคลัส","กษัตริย์เฮโรด","นักบุญเปโตร","โมเสส","ซานต้าได้แรงบันดาลใจจากนักบุญนิโคลัสผู้ใจบุญ"],
+["h","K","🦌","รูดอล์ฟกวางเรนเดียร์มีลักษณะเด่นอะไร?","จมูกสีแดงเรืองแสง","ปีกสีทอง","ขนสีรุ้ง","หางยาว","รูดอล์ฟมีจมูกสีแดงส่องทางให้ซานต้า"],
+["h","K","","\"Merry Christmas\" ภาษาสเปนคือข้อใด?","Feliz Navidad","Bonjour","Gracias","Buenos días","Feliz Navidad แปลว่า สุขสันต์วันคริสต์มาส"],
+["h","K","","คริสต์มาสอีฟ (Christmas Eve) คือวันที่เท่าไร?","24 ธันวาคม","25 ธันวาคม","26 ธันวาคม","31 ธันวาคม","Christmas Eve คือคืนก่อนวันคริสต์มาส วันที่ 24 ธันวาคม"],
+["h","S","🎄","ต้นสนเขียวตลอดปีในวันคริสต์มาสสื่อถึงอะไร?","ชีวิตและความหวัง","ความหนาว","ความกลัว","ความเงียบ","ต้นสนไม่ทิ้งใบ จึงสื่อถึงชีวิตที่ยืนยาว"],
+["h","S","","พวงหรีดรูปวงกลมมักสื่อถึงอะไร?","ความต่อเนื่องไม่สิ้นสุด","ความเร็ว","ความโกรธ","การแข่งขัน","วงกลมไม่มีจุดเริ่มและจุดจบ"],
+["h","S","🕯️","เทียนในวันคริสต์มาสสื่อถึงอะไร?","แสงสว่างและความหวัง","ความร้อน","ความหิว","การเดินทาง","เทียนสื่อถึงแสงสว่างในคืนที่มืด"],
+["h","S","🎁","การให้ของขวัญในวันคริสต์มาสสื่อถึงอะไร?","การแบ่งปันและความรัก","การแข่งขัน","การซื้อขาย","ความลับ","ของขวัญแทนความรักและการแบ่งปัน"],
+["h","E","🎁","Past tense (อดีต) ของ \"give\" คือคำใด?","gave","gived","given to","gaved","give → gave → given"],
+["h","E","","Past tense ของ \"bring\" คือคำใด?","brought","bringed","bringt","brang","bring → brought"],
+["h","E","🎄","เลือกประโยคที่ถูกต้อง","There are many gifts under the tree.","There is many gifts under the tree.","There am many gifts under the tree.","There be many gift under the tree.","gifts เป็นพหูพจน์ จึงใช้ There are"],
+["h","E","","Opposite (ตรงข้าม) ของ \"naughty\" คือคำใด?","nice","bad","angry","sad","naughty (ซน) ตรงข้ามกับ nice (น่ารัก)"],
+["h","R","","ฉันเข้าบ้านทางปล่องไฟในคืนวันที่ 24 ธันวาคม ฉันคือใคร?","ซานต้าคลอส","พ่อครัว","นักดับเพลิง","นักบิน","ตามเรื่องเล่า ซานต้าลงทางปล่องไฟ"],
+["h","R","","ฉันคือเพลงที่คนร้องตามบ้านในวันคริสต์มาส ฉันคือใคร?","Carol","Wreath","Sleigh","Ornament","Carol คือเพลงคริสต์มาสที่ร้องเป็นกลุ่ม"],
+["h","R","","ฉันตัวสีน้ำตาล มีกระดุมน้ำตาล เป็นขนมอบรูปคน ฉันคือใคร?","Gingerbread Man","Snowman","Nutcracker","Elf","Gingerbread Man คือคุกกี้ขิงรูปคน"],
+["h","R","","ฉันเป็นเครื่องดื่มร้อนหวานสีน้ำตาลของวันหนาว ฉันคือใคร?","Hot Chocolate","Ice Tea","Soda","Water","Hot Chocolate คือโกโก้ร้อน"]
+];
+const LV={easy:{k:"e",t:30},normal:{k:"n",t:20},hard:{k:"h",t:15}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let set={mus:store.get("cqc_mus",true),sfx:store.get("cqc_sfx",true)};
+
+/* ---------- Audio ---------- */
+let AC,musTimer,mi=0;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type="sine",vol=.15,at=0){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+const sfx={
+ ok(){if(!set.sfx)return;[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.2,i*.09))},
+ no(){if(!set.sfx)return;tone(220,.3,"sawtooth",.12);tone(165,.4,"sawtooth",.12,.18)},
+ tick(){if(set.sfx)tone(900,.06,"square",.06)},
+ bell(){if(set.sfx){tone(1320,.8,"sine",.14);tone(1980,.6,"sine",.08,.02)}},
+ win(){if(!set.sfx)return;[523,659,784,659,784,1047,1319].forEach((f,i)=>tone(f,.3,"triangle",.2,i*.12))},
+ click(){if(set.sfx)tone(660,.07,"triangle",.1)},
+ time(){if(!set.sfx)return;tone(300,.25,"square",.1);tone(200,.35,"square",.1,.2)}
+};
+/* Jingle Bells (public domain) */
+const MEL=[[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1.5],[587,.5],[659,4],[698,1],[698,1],[698,1.5],[698,.5],[698,1],[659,1],[659,1],[659,.5],[659,.5],[659,1],[587,1],[587,1],[659,1],[587,2],[784,2]];
+function musicStart(){musicStop();if(!set.mus)return;ac();const step=()=>{if(!set.mus)return;const [f,b]=MEL[mi++%MEL.length];tone(f,.28*b,"triangle",.05);if(mi%2===0)tone(f/2,.3,"sine",.03);musTimer=setTimeout(step,300*b)};step()}
+function musicStop(){clearTimeout(musTimer)}
+function applySet(){$("#sndBtn").textContent=(set.mus||set.sfx)?"🔊":"🔇";$("#tMus").textContent="🎵 เพลง: "+(set.mus?"เปิด":"ปิด");$("#tSfx").textContent="🔔 เสียงเอฟเฟกต์: "+(set.sfx?"เปิด":"ปิด");store.set("cqc_mus",set.mus);store.set("cqc_sfx",set.sfx)}
+
+/* ---------- Snow ---------- */
+const cv=$("#snow"),cx=cv.getContext("2d");let fl=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight;fl=Array.from({length:Math.min(110,innerWidth/8|0)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*3.5,s:.5+Math.random()*1.5,p:Math.random()*6}))}
+addEventListener("resize",rs);rs();
+(function snow(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="rgba(255,255,255,.9)";for(const f of fl){f.y+=f.s;f.p+=.02;f.x+=Math.sin(f.p)*.6;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}requestAnimationFrame(snow)})();
+
+/* ---------- Navigation ---------- */
+function go(id){$$(".scr").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="level")showHS()}
+function showHS(){for(const l in LV){const h=store.get("cqc_hs_"+l,0);$("#hs-"+l).textContent="🏆 สูงสุด: "+h}}
+function sparkle(x,y,em=["⭐","✨","🌟"],n=14){for(let i=0;i<n;i++){const s=document.createElement("div");s.className="sp";s.textContent=em[i%em.length];s.style.left=x+"px";s.style.top=y+"px";s.style.setProperty("--x",(Math.random()-.5)*400+"px");s.style.setProperty("--y",(Math.random()-.7)*400+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
+function mood(m){const s=$("#santaG");s.classList.remove("happy","sad");void s.offsetWidth;if(m)s.classList.add(m);setTimeout(()=>s.classList.remove("happy","sad"),1600)}
+
+/* ---------- Game ---------- */
+let G=null,timer=null;
+function newGame(lv){
+ const cfg=LV[lv];const pool=shuf(Q.filter(q=>q[0]===cfg.k));
+ /* balance: pick 2 from each category first, so every category appears */
+ let pick=[];for(const c of Object.keys(C)){pick.push(...shuf(pool.filter(q=>q[1]===c)).slice(0,2))}
+ G={lv,cfg,qs:shuf(pick).slice(0,10),i:0,score:0,ok:0,bad:0,stars:0,gifts:0,streak:0,combos:0,locked:false,left:cfg.t,start:0};
+ go("game");nextQ();
+}
+function nextQ(){
+ if(G.i>=10)return finish();
+ const q=G.qs[G.i];G.locked=false;
+ $("#hQ").textContent="ข้อ "+(G.i+1)+"/10";hud();
+ $("#cat").textContent=C[q[1]];$("#qimg").textContent=q[2];$("#qimg").style.display=q[2]?"block":"none";$("#qt").textContent=q[3];
+ const box=$("#opts");box.innerHTML="";
+ shuf(q.slice(4,8)).forEach(t=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>answer(b,t===q[4]);box.appendChild(b)});
+ $("#fb").className="fb";
+ G.left=G.cfg.t;G.start=performance.now();bar();
+ clearInterval(timer);let lastSec=-1;
+ timer=setInterval(()=>{
+  G.left=G.cfg.t-(performance.now()-G.start)/1000;
+  if(G.left<=5&&Math.ceil(G.left)!==lastSec&&G.left>0){lastSec=Math.ceil(G.left);sfx.tick()}
+  bar();if(G.left<=0)timeUp();
+ },100);
+}
+function bar(){const p=Math.max(0,G.left/G.cfg.t*100);$("#bar i").style.width=p+"%";$("#bar").classList.toggle("low",G.left<=5)}
+function hud(){$("#hS").textContent="🏆 "+G.score;$("#hSt").textContent="⭐ "+G.stars;$("#hG").textContent="🎁 "+G.gifts;const c=$("#hC");c.style.visibility=G.streak>=2?"visible":"hidden";c.textContent="🔥 x"+G.streak}
+function lock(){G.locked=true;clearInterval(timer);$$(".opt").forEach(b=>b.disabled=true)}
+function reveal(q){$$(".opt").forEach(b=>{if(b.textContent===q[4])b.classList.add("ok");else b.classList.add("no")})}
+function banner(cls,t,ex){const f=$("#fb");f.className="fb on "+cls;$("#fbT").textContent=t;$("#fbE").textContent=ex;}
+function answer(btn,right){
+ if(G.locked)return;lock();const q=G.qs[G.i];const used=(performance.now()-G.start)/1000;reveal(q);
+ const r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top;
+ if(right){
+  let pts=10,msg=q[8];if(used<5)pts+=5;G.ok++;G.stars++;G.streak++;
+  if(G.streak%3===0){pts+=10;G.gifts++;G.combos++;msg="🔥 COMBO! +10 และได้กล่องของขวัญ 🎁  "+msg;sfx.bell()}
+  G.score+=pts;sfx.ok();mood("happy");sparkle(x,y);banner("ok","✔ CORRECT! +"+pts,msg);
+ }else{
+  btn.classList.remove("no");btn.classList.add("bad");G.bad++;G.streak=0;sfx.no();mood("sad");
+  banner("no","TRY AGAIN!","คำตอบที่ถูกคือ: "+q[4]+" — "+q[8]);
+ }
+ hud();setTimeout(advance,right?2200:3600);
+}
+function timeUp(){
+ if(G.locked)return;lock();const q=G.qs[G.i];reveal(q);G.bad++;G.streak=0;sfx.time();mood("sad");
+ banner("to","⏰ TIME’S UP!","คำตอบที่ถูกคือ: "+q[4]+" — "+q[8]);hud();setTimeout(advance,3600);
+}
+function advance(){if(!G)return;G.i++;$("#fb").className="fb";nextQ()}
+function finish(){
+ clearInterval(timer);const acc=Math.round(G.ok/10*100);const st=acc>=90?3:acc>=70?2:acc>=40?1:0;
+ const key="cqc_hs_"+G.lv,prev=store.get(key,0),best=G.score>prev;if(best)store.set(key,G.score);
+ $("#rStars").textContent="⭐".repeat(st)+"☆".repeat(3-st);
+ $("#rStats").innerHTML=`<span>🏆 คะแนนรวม</span><span>${G.score}</span><span>✅ ตอบถูก</span><span>${G.ok} ข้อ</span><span>❌ ตอบผิด</span><span>${G.bad} ข้อ</span><span>🎯 ความถูกต้อง</span><span>${acc}%</span><span>⭐ ดาวที่สะสม</span><span>${G.stars}</span><span>🎁 กล่องของขวัญ</span><span>${G.gifts}</span><span>🥇 คะแนนสูงสุด</span><span>${Math.max(prev,G.score)}${best?" (ใหม่!)":""}</span>`;
+ $("#gift").style.display="block";$("#trophy").style.display="none";
+ $("#rMsg").textContent="แตะกล่องของขวัญเพื่อรับถ้วยรางวัลจากซานต้า!";
+ go("result");sfx.win();
+}
+function openGift(){const g=$("#gift");if(g.style.display==="none")return;g.style.display="none";$("#trophy").style.display="block";const st=$("#rStars").textContent.split("⭐").length-1;
+ $("#rMsg").textContent=["ลองอีกครั้งนะ! ซานต้าเชียร์อยู่ 🎅","ดีมาก! ได้รับถ้วยรางวัลดาว 1 ดวง","เยี่ยม! ถ้วยรางวัลดาว 2 ดวง","สุดยอด! ถ้วยรางวัลดาวครบ 3 ดวง 🎉"][st];
+ sfx.bell();sfx.win();sparkle(innerWidth/2,innerHeight/2,["⭐","✨","🎉","🎁"],24)}
+
+/* ---------- Wiring ---------- */
+function first(){ac();if(!musTimer&&set.mus)musicStart()}
+document.addEventListener("pointerdown",first,{once:true});
+$("#bStart").onclick=()=>{sfx.click();go("level")};
+$("#bHow").onclick=()=>{sfx.click();$("#mHow").classList.add("on")};
+$("#bSet").onclick=()=>{sfx.click();$("#mSet").classList.add("on")};
+$$("[data-close]").forEach(b=>b.onclick=()=>{sfx.click();$$(".modal").forEach(m=>m.classList.remove("on"))});
+$$("[data-go]").forEach(b=>b.onclick=()=>{sfx.click();go(b.dataset.go)});
+$$(".card").forEach(c=>c.onclick=()=>{sfx.bell();newGame(c.dataset.l)});
+$("#bAgain").onclick=()=>{sfx.click();newGame(G.lv)};
+$("#bSel").onclick=()=>{sfx.click();go("level")};
+$("#bHome").onclick=()=>{sfx.click();go("home")};
+$("#gift").onclick=openGift;
+$("#sndBtn").onclick=()=>{const on=!(set.mus||set.sfx);set.mus=set.sfx=on;applySet();on?musicStart():musicStop()};
+$("#tMus").onclick=()=>{set.mus=!set.mus;applySet();set.mus?musicStart():musicStop()};
+$("#tSfx").onclick=()=>{set.sfx=!set.sfx;applySet();sfx.click()};
+$("#tReset").onclick=()=>{["easy","normal","hard"].forEach(l=>store.set("cqc_hs_"+l,0));showHS();$("#tReset").textContent="ล้างแล้ว ✔"};
+$$(".modal").forEach(m=>m.addEventListener("pointerdown",e=>{if(e.target===m)m.classList.remove("on")}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)musicStop();else if(set.mus&&musTimer)musicStart()});
+applySet();
+</script>
+</body>
+</html>
